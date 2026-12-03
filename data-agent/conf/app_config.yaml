@@ -1,0 +1,57 @@
+# 基础配置（非敏感）。敏感项见 .env.example，从环境变量注入。
+app_name: 数据通达
+debug: false
+
+db_meta:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  database: data_agent_meta
+
+db_dw:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  database: data_agent_dw
+
+llm:
+  model_name: deepseek-chat
+  base_url: https://api.deepseek.com/v1
+  temperature: 0.0
+
+embedding:
+  host: 127.0.0.1
+  port: 8081
+  model: bge-m3
+
+rerank:
+  host: 127.0.0.1
+  port: 8082
+  model: bge-reranker-base
+
+jwt:
+  algorithm: HS256
+  access_token_expire_minutes: 30
+  refresh_token_expire_days: 7
+
+qdrant:
+  host: 127.0.0.1
+  port: 6333
+  embedding_size: 1024
+
+es:
+  host: 127.0.0.1
+  port: 9200
+  index_name: data-agent-value
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+
+sql_security:
+  max_execution_time_ms: 30000
+  max_result_rows: 10000
+
+cors_origins:
+  - http://localhost:5173
+  - http://127.0.0.1:5173

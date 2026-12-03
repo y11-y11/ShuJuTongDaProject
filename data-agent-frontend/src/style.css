@@ -1,0 +1,110 @@
+/* ===== 数据通达设计系统：CSS 变量 Token（主色/圆角/阴影/字号）===== */
+:root {
+  /* 主色（蓝，来自校验过的分类调色板 slot 1） */
+  --da-primary: #2a78d6;
+  --da-primary-hover: #256abf;
+  --da-primary-active: #1c5cab;
+  --da-primary-light: #cde2fb;
+  --da-primary-bg: #eef4fc;
+
+  /* 语义色（状态色，固定） */
+  --da-success: #0ca30c;
+  --da-warning: #fab219;
+  --da-danger: #d03b3b;
+  --da-info: #52514e;
+
+  /* 文字 */
+  --da-text-primary: #0b0b0b;
+  --da-text-secondary: #52514e;
+  --da-text-muted: #898781;
+
+  /* 背景 / 表面 */
+  --da-page: #f9f9f7;
+  --da-surface: #fcfcfb;
+  --da-border: #e1e0d9;
+  --da-border-strong: #c3c2b7;
+
+  /* 圆角 */
+  --da-radius-sm: 4px;
+  --da-radius: 6px;
+  --da-radius-lg: 10px;
+  --da-radius-xl: 14px;
+
+  /* 阴影 */
+  --da-shadow-sm: 0 1px 2px rgba(11, 11, 11, 0.06);
+  --da-shadow: 0 2px 8px rgba(11, 11, 11, 0.08);
+  --da-shadow-lg: 0 8px 24px rgba(11, 11, 11, 0.12);
+
+  /* 字号 */
+  --da-font-xs: 12px;
+  --da-font-sm: 13px;
+  --da-font-base: 14px;
+  --da-font-lg: 16px;
+  --da-font-xl: 20px;
+  --da-font-2xl: 24px;
+  --da-font-3xl: 28px;
+
+  /* 间距 */
+  --da-space-xs: 4px;
+  --da-space-sm: 8px;
+  --da-space: 16px;
+  --da-space-lg: 24px;
+  --da-space-xl: 32px;
+
+  /* Element Plus 主色对齐设计 Token */
+  --el-color-primary: var(--da-primary);
+  --el-color-primary-light-3: #5598e7;
+  --el-color-primary-light-5: #86b6ef;
+  --el-color-primary-light-7: #b7d3f6;
+  --el-color-primary-light-8: #cde2fb;
+  --el-color-primary-light-9: #e3effc;
+  --el-color-primary-dark-2: #1c5cab;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: var(--da-font-base);
+  color: var(--da-text-primary);
+  background: var(--da-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 统一卡片 */
+.da-card {
+  background: var(--da-surface);
+  border: 1px solid var(--da-border);
+  border-radius: var(--da-radius-lg);
+  box-shadow: var(--da-shadow-sm);
+}
+
+/* 统一空状态 / 加载状态 */
+.da-empty,
+.da-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--da-space-sm);
+  padding: var(--da-space-xl);
+  color: var(--da-text-muted);
+  font-size: var(--da-font-sm);
+}
+
+/* 统计数字（看板 hero） */
+.da-stat-value {
+  font-size: var(--da-font-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--da-text-primary);
+}

@@ -1,0 +1,165 @@
+# 元数据知识库定义（阶段 4 由 app/scripts/build_meta.py 读取，构建到 MySQL / Qdrant / Elasticsearch）
+#
+# 字段约定：
+#   database                          → 元数据对应的数仓库（dw 只读库）
+#   tables[].name/alias/description/is_dimension → table_info
+#   tables[].columns[].name/type/alias/description/is_primary_key/is_foreign_key
+#     / ref_table / ref_column（外键指向的 表名/字段名）/ values（需同步到 ES 的取值）→ column_info
+#   metrics[].name/alias/description/calculation/filter_condition/time_range
+#     / columns（相关字段，格式 "表名.字段名"）→ metric_info + column_metric
+
+database: data_agent_dw
+
+tables:
+  - name: dim_region
+    alias: 地区维度表
+    description: 地区维度，含省份与所属大区
+    is_dimension: true
+    columns:
+      - name: region_id
+        alias: 地区ID
+        type: bigint
+        description: 地区主键
+        is_primary_key: true
+      - name: province
+        alias: 省份
+        type: varchar
+        description: 省份名称
+        values: [上海, 江苏, 浙江, 安徽, 福建, 山东]
+      - name: region_name
+        alias: 区域名称
+        type: varchar
+        description: 所属大区
+        values: [华东, 华南, 华北, 西南, 西北, 东北]
+      - name: country
+        alias: 国家
+        type: varchar
+        description: 国家名称
+
+  - name: dim_customer
+    alias: 客户维度表
+    description: 客户维度
+    is_dimension: true
+    columns:
+      - name: customer_id
+        alias: 客户ID
+        type: bigint
+        is_primary_key: true
+      - name: customer_name
+        alias: 客户姓名
+        type: varchar
+      - name: gender
+        alias: 性别
+        type: varchar
+        values: [男, 女]
+      - name: member_level
+        alias: 会员等级
+        type: varchar
+        values: [普通会员, 银卡会员, 金卡会员, 钻石会员]
+
+  - name: dim_product
+    alias: 商品维度表
+    description: 商品维度
+    is_dimension: true
+    columns:
+      - name: product_id
+        alias: 商品ID
+        type: bigint
+        is_primary_key: true
+      - name: product_name
+        alias: 商品名称
+        type: varchar
+      - name: category
+        alias: 类目
+        type: varchar
+        values: [手机, 电脑, 家电, 服饰, 食品]
+      - name: brand
+        alias: 品牌
+        type: varchar
+        values: [华为, 小米, 苹果, 三星]
+
+  - name: dim_date
+    alias: 日期维度表
+    description: 日期维度，用于按年份/季度/月份过滤时间
+    is_dimension: true
+    columns:
+      - name: date_id
+        alias: 日期ID
+        type: bigint
+        description: 日期主键，整数 YYYYMMDD 格式（如 20250101 表示 2025-01-01）
+        is_primary_key: true
+      - name: year
+        alias: 年份
+        type: int
+        description: 年份（如 2025）
+      - name: quarter
+        alias: 季度
+        type: int
+        values: [1, 2, 3, 4]
+      - name: month
+        alias: 月份
+        type: int
+      - name: day
+        alias: 日
+        type: int
+
+  - name: fact_order
+    alias: 订单事实表
+    description: 订单明细事实表，记录每笔订单的客户、商品、日期、地区与金额
+    is_dimension: false
+    columns:
+      - name: order_id
+        alias: 订单ID
+        type: bigint
+        description: 订单主键
+        is_primary_key: true
+      - name: customer_id
+        alias: 客户ID
+        type: bigint
+        is_foreign_key: true
+        ref_table: dim_customer
+        ref_column: customer_id
+      - name: product_id
+        alias: 商品ID
+        type: bigint
+        is_foreign_key: true
+        ref_table: dim_product
+        ref_column: product_id
+      - name: date_id
+        alias: 日期ID
+        type: bigint
+        description: 日期ID（整数 YYYYMMDD），关联 dim_date；按年份过滤请 join dim_date 用 year 字段
+        is_foreign_key: true
+        ref_table: dim_date
+        ref_column: date_id
+      - name: region_id
+        alias: 地区ID
+        type: bigint
+        is_foreign_key: true
+        ref_table: dim_region
+        ref_column: region_id
+      - name: order_quantity
+        alias: 订购数量
+        type: int
+        description: 订购数量
+      - name: order_amount
+        alias: 订单金额
+        type: decimal
+        description: 订单金额，单位元
+
+metrics:
+  - name: GMV
+    alias: 成交总额
+    description: 统计期内的订单金额总和
+    calculation: SUM(fact_order.order_amount)
+    columns: [fact_order.order_amount]
+  - name: order_count
+    alias: 订单量
+    description: 订单总数
+    calculation: COUNT(fact_order.order_id)
+    columns: [fact_order.order_id]
+  - name: avg_order_amount
+    alias: 客单价
+    description: 订单金额均值，即成交总额除以订单量
+    calculation: SUM(fact_order.order_amount) / COUNT(fact_order.order_id)
+    columns: [fact_order.order_amount]
